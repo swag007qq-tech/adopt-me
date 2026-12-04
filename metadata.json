@@ -1,0 +1,6 @@
+{
+  "name": "Adopt Me Store",
+  "description": "Dreamy pastel storefront for Adopt Me pets and collectibles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

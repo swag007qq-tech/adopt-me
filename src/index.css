@@ -1,0 +1,431 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'Nunito', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: #fad6f7;
+    color: #df64ac;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Pink translucent liquid glass button ("Войти как администратор") */
+.admin-pink-glass {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 145, 214, 0.22) 0%,
+    rgba(255, 205, 238, 0.1) 48%,
+    rgba(244, 128, 204, 0.24) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    0 8px 24px -6px rgba(232, 98, 186, 0.36),
+    0 1px 4px rgba(255, 255, 255, 0.45),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.88),
+    inset 0 -2px 8px rgba(242, 110, 196, 0.26),
+    inset 0 0 14px rgba(255, 162, 222, 0.24);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
+}
+
+.admin-pink-glass::before {
+  content: '';
+  position: absolute;
+  inset: 1px 5px auto 5px;
+  height: 46%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.14) 65%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.admin-pink-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.3) 0%,
+    transparent 38%,
+    rgba(255, 140, 216, 0.16) 100%
+  );
+  pointer-events: none;
+}
+
+.admin-pink-glass:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 154, 218, 0.3) 0%,
+    rgba(255, 212, 240, 0.16) 48%,
+    rgba(246, 138, 208, 0.32) 100%
+  );
+}
+
+.frosted-pill {
+  background: linear-gradient(180deg, rgba(255, 251, 255, 0.9) 0%, rgba(255, 235, 250, 0.78) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 7px 20px -5px rgba(224, 128, 194, 0.3),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.98),
+    inset 0 -1px 3px rgba(244, 190, 228, 0.2);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+.frosted-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 250, 254, 0.9) 0%, rgba(255, 239, 252, 0.8) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 14px 30px -8px rgba(222, 122, 192, 0.3),
+    0 3px 10px -2px rgba(255, 255, 255, 0.6),
+    inset 0 2px 5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 8px rgba(242, 192, 228, 0.2);
+  backdrop-filter: blur(10px) saturate(125%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
+}
+
+.pink-gloss-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffc6ec 0%, #f998d5 52%, #ef75c3 100%);
+  border: 1.5px solid rgba(255, 236, 249, 0.92);
+  box-shadow:
+    0 7px 16px -3px rgba(236, 114, 192, 0.46),
+    inset 0 2px 4px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(214, 78, 164, 0.18);
+}
+
+.pink-gloss-btn::before {
+  content: '';
+  position: absolute;
+  inset: 1px 8px auto 8px;
+  height: 42%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.pink-gloss-btn:hover {
+  background: linear-gradient(180deg, #ffcef0 0%, #faa2da 52%, #f281ca 100%);
+}
+
+.active-tab-pill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffd4f2 0%, #f7a0d9 100%);
+  border: 1px solid rgba(255, 244, 252, 0.94);
+  box-shadow:
+    0 5px 14px -2px rgba(235, 126, 196, 0.42),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.86);
+}
+
+.active-tab-pill::before {
+  content: '';
+  position: absolute;
+  inset: 1px 8px auto 8px;
+  height: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.card-heart-btn {
+  background: linear-gradient(180deg, rgba(255, 251, 255, 0.94) 0%, rgba(255, 236, 250, 0.84) 100%);
+  border: 1.5px solid rgba(244, 186, 224, 0.94);
+  box-shadow:
+    0 5px 14px -3px rgba(224, 126, 194, 0.28),
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.96);
+}
+
+@keyframes rainbow-arc-draw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1800;
+    transform: scale(0.9);
+  }
+  16% {
+    opacity: 0.96;
+    stroke-dashoffset: 0;
+    transform: scale(1);
+  }
+  76% {
+    opacity: 0.92;
+    stroke-dashoffset: 0;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -450;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes rainbow-beam-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18%, -8%, 0) rotate(-18deg) scale(0.95);
+  }
+  20% {
+    opacity: 0.78;
+    transform: translate3d(0%, 0%, 0) rotate(-14deg) scale(1);
+  }
+  75% {
+    opacity: 0.65;
+    transform: translate3d(14%, 6%, 0) rotate(-10deg) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(26%, 12%, 0) rotate(-6deg) scale(1.08);
+  }
+}
+
+@keyframes rainbow-twinkle-star {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.15) rotate(-25deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(var(--tx, 0px), var(--ty, -12px), 0) scale(1.22) rotate(12deg);
+  }
+  38% {
+    opacity: 0.55;
+    transform: translate3d(calc(var(--tx, 0px) * 1.2), calc(var(--ty, -18px) * 1.2), 0) scale(0.82) rotate(32deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(calc(var(--tx, 0px) * 1.4), calc(var(--ty, -24px) * 1.4), 0) scale(1.18) rotate(56deg);
+  }
+  80% {
+    opacity: 0.78;
+    transform: translate3d(calc(var(--tx, 0px) * 1.6), calc(var(--ty, -30px) * 1.6), 0) scale(0.92) rotate(82deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--tx, 0px) * 1.8), calc(var(--ty, -38px) * 1.8), 0) scale(0.3) rotate(115deg);
+  }
+}
+
+@keyframes rainbow-glitter-dust {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  45% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+  68% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+@keyframes rainbow-float-particle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.35) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(var(--tx, 0px), -18px, 0) scale(1.15) rotate(18deg);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translate3d(calc(var(--tx, 0px) * 1.4), -88px, 0) scale(0.98) rotate(85deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--tx, 0px) * 1.7), -135px, 0) scale(0.45) rotate(135deg);
+  }
+}
+
+@keyframes rainbow-toast-life {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.9);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.02);
+  }
+  20% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0) scale(0.96);
+  }
+}
+
+@keyframes rainbow-card-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.015);
+  }
+  80% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes rainbow-prism-shift {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.animate-rainbow-arc {
+  animation: rainbow-arc-draw 3000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-rainbow-beam {
+  animation:
+    rainbow-beam-sweep 3000ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    rainbow-prism-shift 3000ms linear forwards;
+}
+
+.animate-rainbow-twinkle {
+  animation: rainbow-twinkle-star 2600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-rainbow-glitter {
+  animation: rainbow-glitter-dust 2200ms ease-in-out forwards;
+}
+
+.animate-rainbow-particle {
+  animation: rainbow-float-particle 3000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rainbow-toast {
+  animation: rainbow-toast-life 3000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-rainbow-card-glow {
+  animation:
+    rainbow-card-glow 3000ms ease-out forwards,
+    rainbow-prism-shift 3000ms linear forwards;
+}
+
+.rainbow-border-aura {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 146, 214, 0.8),
+    rgba(255, 205, 148, 0.8),
+    rgba(255, 242, 152, 0.8),
+    rgba(166, 244, 212, 0.8),
+    rgba(150, 214, 255, 0.8),
+    rgba(210, 168, 255, 0.8),
+    rgba(255, 146, 214, 0.8)
+  );
+}
+
+@keyframes cart-modal-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fall-stardust {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10vh, 0) scale(0.5) rotate(0deg);
+  }
+  10% {
+    opacity: 1;
+    transform: translate3d(calc(var(--dx, 12px) * 0.2), 8vh, 0) scale(1.08) rotate(35deg);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(var(--dx, 12px), 54vh, 0) scale(0.95) rotate(160deg);
+  }
+  88% {
+    opacity: 0.88;
+    transform: translate3d(calc(var(--dx, 12px) * 0.6), 98vh, 0) scale(1.05) rotate(260deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--dx, 12px) * 0.8), 112vh, 0) scale(0.6) rotate(320deg);
+  }
+}
+
+@keyframes checkout-progress-3s {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes spin-slow-halo {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-cart-modal {
+  animation: cart-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fall-stardust {
+  animation: fall-stardust var(--fall-dur, 2600ms) cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+.animate-checkout-progress {
+  transform-origin: left center;
+  animation: checkout-progress-3s 3000ms linear forwards;
+}
+
+.animate-spin-halo {
+  animation: spin-slow-halo 2200ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
