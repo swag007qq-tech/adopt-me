@@ -31,6 +31,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     sendJson(res, 201, result);
   } catch (err) {
     console.error(err);
-    sendJson(res, 500, { error: 'Не удалось добавить товар' });
+    const message = err instanceof Error ? err.message : 'Не удалось добавить товар';
+    sendJson(res, 500, { error: message });
   }
 }

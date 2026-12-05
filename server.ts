@@ -71,7 +71,8 @@ async function startServer(): Promise<void> {
       res.json({ products });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Не удалось загрузить товары' });
+      const message = err instanceof Error ? err.message : 'Не удалось загрузить товары';
+      res.status(500).json({ error: message });
     }
   });
 
@@ -92,7 +93,7 @@ async function startServer(): Promise<void> {
     try {
       const result = await trackCartInterest(id, sessionId);
       if (!result) {
-        res.status(404).json({ error: 'Товар не найден' });
+        res.status(404).json({ error: `Товар с ID ${id} не найден в базе данных` });
         return;
       }
       if (result.changed) {
@@ -101,7 +102,8 @@ async function startServer(): Promise<void> {
       res.json({ cartUserCount: result.cartUserCount });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Не удалось обновить счётчик' });
+      const message = err instanceof Error ? err.message : 'Не удалось обновить счётчик';
+      res.status(500).json({ error: message });
     }
   });
 
@@ -144,7 +146,8 @@ async function startServer(): Promise<void> {
       res.status(201).json(result);
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Не удалось добавить товар' });
+      const message = err instanceof Error ? err.message : 'Не удалось добавить товар';
+      res.status(500).json({ error: message });
     }
   });
 
@@ -162,14 +165,15 @@ async function startServer(): Promise<void> {
     try {
       const result = await updateProduct(id, parsed);
       if (!result) {
-        res.status(404).json({ error: 'Товар не найден' });
+        res.status(404).json({ error: `Товар с ID ${id} не найден в таблице adopt_me_products` });
         return;
       }
       void broadcastProductsSync(result.products);
       res.json(result);
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Не удалось обновить товар' });
+      const message = err instanceof Error ? err.message : 'Не удалось обновить товар';
+      res.status(500).json({ error: message });
     }
   });
 
@@ -182,14 +186,15 @@ async function startServer(): Promise<void> {
     try {
       const products = await deleteProduct(id);
       if (!products) {
-        res.status(404).json({ error: 'Товар не найден' });
+        res.status(404).json({ error: `Товар с ID ${id} не найден в таблице adopt_me_products` });
         return;
       }
       void broadcastProductsSync(products);
       res.json({ products });
     } catch (err) {
       console.error(err);
-      res.status(500).json({ error: 'Не удалось удалить товар' });
+      const message = err instanceof Error ? err.message : 'Не удалось удалить товар';
+      res.status(500).json({ error: message });
     }
   });
 

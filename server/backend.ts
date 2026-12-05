@@ -90,6 +90,7 @@ function getSigningKey(): string {
 function getSupabaseClient(): SupabaseClient | null {
   const url = (process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? '').trim();
   const key = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
     process.env.SUPABASE_ANON_KEY ??
     process.env.SUPABASE_PUBLISHABLE_KEY ??
     process.env.SUPABASE_KEY ??
@@ -355,26 +356,27 @@ function buildSupabaseDataPayload(
   };
 }
 
-async function seedSupabaseIfEmpty(client: SupabaseClient): Promise<SupabaseProductRow[]> {
-  const seedRows = CATALOG_SLOTS.map((slot) => ({
-    data: {
-      name: slot.name,
-      price: slot.price,
-      stock: slot.stock,
-      rarities: slot.rarities ?? [],
-      cartSessions: [],
-    },
-  }));
+let seedingPromise: Promise<SupabaseProductRow[]> | null = null;
 
-  const firstAttempt = await client.from(SUPABASE_TABLE).insert(seedRows).select('id, data');
-  if (!firstAttempt.error && Array.isArray(firstAttempt.data)) {
-    return firstAttempt.data as SupabaseProductRow[];
+async function seedSupabaseIfEmpty(client: SupabaseClient): Promise<SupabaseProductRow[]> {
+  if (seedingPromise) {
+    return seedingPromise;
   }
 
-  const msg = firstAttempt.error?.message ?? '';
-  if (firstAttempt.error?.code === '23502' || msg.includes('"id"')) {
-    const withIds = CATALOG_SLOTS.map((slot) => ({
-      id: slot.id,
+  seedingPromise = (async () => {
+    const check = await client
+      .from(SUPABASE_TABLE)
+      .select('id, data')
+      .order('id', { ascending: true });
+
+    if (check.error) {
+      throw new Error(check.error.message);
+    }
+    if (Array.isArray(check.data) && check.data.length > 0) {
+      return check.data as SupabaseProductRow[];
+    }
+
+    const seedRows = CATALOG_SLOTS.map((slot) => ({
       data: {
         name: slot.name,
         price: slot.price,
@@ -383,16 +385,42 @@ async function seedSupabaseIfEmpty(client: SupabaseClient): Promise<SupabaseProd
         cartSessions: [],
       },
     }));
-    const retry = await client.from(SUPABASE_TABLE).insert(withIds).select('id, data');
-    if (!retry.error && Array.isArray(retry.data)) {
-      return retry.data as SupabaseProductRow[];
-    }
-  }
 
-  return [];
+    const firstAttempt = await client.from(SUPABASE_TABLE).insert(seedRows).select('id, data');
+    if (!firstAttempt.error && Array.isArray(firstAttempt.data)) {
+      return firstAttempt.data as SupabaseProductRow[];
+    }
+
+    const msg = firstAttempt.error?.message ?? '';
+    if (firstAttempt.error?.code === '23502' || msg.includes('"id"')) {
+      const withIds = CATALOG_SLOTS.map((slot, index) => ({
+        id: index + 1,
+        data: {
+          name: slot.name,
+          price: slot.price,
+          stock: slot.stock,
+          rarities: slot.rarities ?? [],
+          cartSessions: [],
+        },
+      }));
+      const retry = await client.from(SUPABASE_TABLE).insert(withIds).select('id, data');
+      if (!retry.error && Array.isArray(retry.data)) {
+        return retry.data as SupabaseProductRow[];
+      }
+      throw new Error(retry.error?.message ?? 'Failed to seed adopt_me_products with explicit IDs');
+    }
+
+    throw new Error(firstAttempt.error?.message ?? 'Failed to seed adopt_me_products');
+  })();
+
+  try {
+    return await seedingPromise;
+  } finally {
+    seedingPromise = null;
+  }
 }
 
-export async function listProducts(): Promise<CatalogSlot[]> {
+export async function listProducts(allowSeed = true): Promise<CatalogSlot[]> {
   const supabase = getSupabaseClient();
   if (!supabase) {
     return attachLocalCartCounts(readLocalProducts());
@@ -404,11 +432,11 @@ export async function listProducts(): Promise<CatalogSlot[]> {
     .order('id', { ascending: true });
 
   if (error) {
-    throw new Error(`Supabase read failed: ${error.message}`);
+    throw new Error(error.message);
   }
 
   let rows = (Array.isArray(data) ? data : []) as SupabaseProductRow[];
-  if (rows.length === 0) {
+  if (rows.length === 0 && allowSeed) {
     rows = await seedSupabaseIfEmpty(supabase);
   }
 
@@ -450,7 +478,7 @@ export async function createProduct(
   if (inserted.error) {
     const msg = inserted.error.message ?? '';
     if (inserted.error.code === '23502' || msg.includes('"id"')) {
-      const existing = await listProducts();
+      const existing = await listProducts(false);
       const maxId = existing.reduce((max, item) => (item.id > max ? item.id : max), 0);
       inserted = await supabase
         .from(SUPABASE_TABLE)
@@ -461,11 +489,11 @@ export async function createProduct(
   }
 
   if (inserted.error || !inserted.data) {
-    throw new Error(`Supabase insert failed: ${inserted.error?.message ?? 'unknown error'}`);
+    throw new Error(inserted.error?.message ?? 'Supabase insert failed');
   }
 
   const created = mapSupabaseRowToSlot(inserted.data as SupabaseProductRow);
-  const products = await listProducts();
+  const products = await listProducts(false);
   return {
     product: created ?? {
       id: Number((inserted.data as SupabaseProductRow).id),
@@ -510,7 +538,7 @@ export async function updateProduct(
     .maybeSingle();
 
   if (existing.error) {
-    throw new Error(`Supabase lookup failed: ${existing.error.message}`);
+    throw new Error(existing.error.message);
   }
   if (!existing.data) return null;
 
@@ -528,11 +556,11 @@ export async function updateProduct(
     .single();
 
   if (updatedRes.error || !updatedRes.data) {
-    throw new Error(`Supabase update failed: ${updatedRes.error?.message ?? 'unknown error'}`);
+    throw new Error(updatedRes.error?.message ?? 'Supabase update failed');
   }
 
   const updatedSlot = mapSupabaseRowToSlot(updatedRes.data as SupabaseProductRow);
-  const products = await listProducts();
+  const products = await listProducts(false);
   return {
     product: updatedSlot ?? {
       id,
@@ -565,13 +593,13 @@ export async function deleteProduct(id: number): Promise<CatalogSlot[] | null> {
     .select('id');
 
   if (deleted.error) {
-    throw new Error(`Supabase delete failed: ${deleted.error.message}`);
+    throw new Error(deleted.error.message);
   }
   if (!deleted.data || deleted.data.length === 0) {
     return null;
   }
 
-  return await listProducts();
+  return await listProducts(false);
 }
 
 export async function trackCartInterest(
@@ -601,7 +629,7 @@ export async function trackCartInterest(
     .maybeSingle();
 
   if (existing.error) {
-    throw new Error(`Supabase read failed: ${existing.error.message}`);
+    throw new Error(existing.error.message);
   }
   if (!existing.data) return null;
 
@@ -624,7 +652,7 @@ export async function trackCartInterest(
       .eq('id', id);
 
     if (updateRes.error) {
-      throw new Error(`Supabase cart track update failed: ${updateRes.error.message}`);
+      throw new Error(updateRes.error.message);
     }
     return { cartUserCount: nextSessions.length, changed: true };
   }
@@ -948,13 +976,18 @@ export function sendJson(res: ApiResponse, statusCode: number, payload: unknown)
 export function getQueryId(req: ApiRequest): number {
   const rawQuery = req.query?.id;
   const fromQuery = Array.isArray(rawQuery) ? rawQuery[0] : rawQuery;
+  if (typeof fromQuery === 'number' && Number.isSafeInteger(fromQuery)) {
+    return fromQuery;
+  }
   if (typeof fromQuery === 'string' && /^\d+$/.test(fromQuery)) {
-    return Number(fromQuery);
+    const parsed = Number(fromQuery);
+    return Number.isSafeInteger(parsed) ? parsed : NaN;
   }
   const url = req.url ?? '';
-  const match = url.match(/\/(\d+)(?:\/cart-track)?(?:\?|$)/);
+  const match = url.match(/\/(\d+)(?:\/cart-track)?\/?(?:\?|$)/);
   if (match && match[1]) {
-    return Number(match[1]);
+    const parsed = Number(match[1]);
+    return Number.isSafeInteger(parsed) ? parsed : NaN;
   }
   return NaN;
 }

@@ -11,7 +11,7 @@ import { IntroLogoSplash } from './components/IntroLogoSplash';
 import { PastelSkyBackground } from './components/PastelSkyBackground';
 import { ProductCard } from './components/ProductCard';
 import { SearchBar } from './components/SearchBar';
-import { CATALOG_SLOTS, type CatalogSlot } from './data/products';
+import type { CatalogSlot } from './data/products';
 
 const AdminAuthModal = lazy(() =>
   import('./components/AdminAuthModal').then((m) => ({ default: m.AdminAuthModal }))
@@ -60,7 +60,9 @@ export default function App() {
   const [isFavoriteNoticeOpen, setIsFavoriteNoticeOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
-  const [products, setProducts] = useState<CatalogSlot[]>(CATALOG_SLOTS);
+  const [products, setProducts] = useState<CatalogSlot[]>([]);
+  const [isProductsLoading, setIsProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [isAdminAuthOpen, setIsAdminAuthOpen] = useState(false);
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
@@ -96,14 +98,24 @@ export default function App() {
 
   const refreshProducts = () => {
     return fetch('/api/products', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('products'))))
-      .then((data: { products?: CatalogSlot[] }) => {
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as {
+          products?: CatalogSlot[];
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(data.error || `Ошибка загрузки каталога (${res.status})`);
+        }
         if (Array.isArray(data.products)) {
+          setProductsError(null);
           applySyncedProductsRef.current(data.products);
         }
       })
-      .catch(() => {
-        // Keep current catalog if temporarily offline
+      .catch((err) => {
+        setProductsError(err instanceof Error ? err.message : 'Не удалось загрузить каталог');
+      })
+      .finally(() => {
+        setIsProductsLoading(false);
       });
   };
 
@@ -485,6 +497,7 @@ export default function App() {
             products={products}
             onClose={() => setIsAdminPanelOpen(false)}
             onProductsUpdated={handleProductsUpdated}
+            onRefreshProducts={refreshProducts}
             onLogout={handleAdminLogout}
             onSessionExpired={() => {
               setAdminToken(null);
@@ -559,7 +572,32 @@ export default function App() {
                   onSearchSubmit={() => setActiveTab('home')}
                 />
 
-                {visibleProducts.length > 0 ? (
+                {isProductsLoading && products.length === 0 ? (
+                  <div className="grid grid-cols-1 min-[350px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
+                    {Array.from({ length: 6 }).map((_, index) => (
+                      <div
+                        key={index}
+                        className="frosted-card rounded-[22px] sm:rounded-[24px] lg:rounded-[26px] p-2.5 sm:p-3.5 lg:p-4 h-[230px] sm:h-[260px] animate-pulse"
+                      />
+                    ))}
+                  </div>
+                ) : productsError && products.length === 0 ? (
+                  <div className="frosted-card rounded-[24px] p-8 flex flex-col items-center text-center gap-3">
+                    <p className="text-[15px] sm:text-[17px] font-extrabold text-[#d457a1]">
+                      {productsError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsProductsLoading(true);
+                        void refreshProducts();
+                      }}
+                      className="pink-gloss-btn h-10 px-6 rounded-full text-white font-bold text-[14px] cursor-pointer"
+                    >
+                      <span className="relative z-10">Повторить</span>
+                    </button>
+                  </div>
+                ) : visibleProducts.length > 0 ? (
                   <div className="grid grid-cols-1 min-[350px]:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4 lg:gap-5 xl:gap-6">
                     {visibleProducts.map((item) => (
                       <ProductCard
@@ -578,18 +616,22 @@ export default function App() {
                     <p className="text-[16px] sm:text-[18px] font-extrabold text-[#d457a1]">
                       {showOnlyFavorites
                         ? 'В избранном пока нет товаров'
-                        : 'По вашему запросу ничего не найдено'}
+                        : products.length === 0
+                          ? 'В каталоге пока нет товаров'
+                          : 'По вашему запросу ничего не найдено'}
                     </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        setShowOnlyFavorites(false);
-                      }}
-                      className="pink-gloss-btn h-10 px-6 rounded-full text-white font-bold text-[14px] cursor-pointer"
-                    >
-                      <span className="relative z-10">Показать все товары</span>
-                    </button>
+                    {(searchQuery.trim().length > 0 || showOnlyFavorites) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchQuery('');
+                          setShowOnlyFavorites(false);
+                        }}
+                        className="pink-gloss-btn h-10 px-6 rounded-full text-white font-bold text-[14px] cursor-pointer"
+                      >
+                        <span className="relative z-10">Показать все товары</span>
+                      </button>
+                    )}
                   </div>
                 )}
               </>

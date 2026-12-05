@@ -23,6 +23,7 @@ interface AdminPanelModalProps {
   products: CatalogSlot[];
   onClose: () => void;
   onProductsUpdated: (products: CatalogSlot[]) => void;
+  onRefreshProducts?: () => Promise<void>;
   onLogout: () => void;
   onSessionExpired: () => void;
 }
@@ -85,6 +86,7 @@ export function AdminPanelModal({
   products,
   onClose,
   onProductsUpdated,
+  onRefreshProducts,
   onLogout,
   onSessionExpired,
 }: AdminPanelModalProps) {
@@ -239,14 +241,17 @@ export function AdminPanelModal({
         error?: string;
       };
       if (!res.ok || !Array.isArray(data.products)) {
-        setErrorMessage(data.error || 'Не удалось обновить товар');
+        if (res.status === 404 && onRefreshProducts) {
+          void onRefreshProducts();
+        }
+        setErrorMessage(data.error || `Не удалось обновить товар (${res.status})`);
         return;
       }
       onProductsUpdated(data.products);
       setSavedId(id);
       window.setTimeout(() => setSavedId((curr) => (curr === id ? null : curr)), 1400);
-    } catch {
-      setErrorMessage('Ошибка соединения с сервером');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Ошибка соединения с сервером');
     } finally {
       setBusyId(null);
     }
@@ -269,12 +274,15 @@ export function AdminPanelModal({
         error?: string;
       };
       if (!res.ok || !Array.isArray(data.products)) {
-        setErrorMessage(data.error || 'Не удалось удалить товар');
+        if (res.status === 404 && onRefreshProducts) {
+          void onRefreshProducts();
+        }
+        setErrorMessage(data.error || `Не удалось удалить товар (${res.status})`);
         return;
       }
       onProductsUpdated(data.products);
-    } catch {
-      setErrorMessage('Ошибка соединения с сервером');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Ошибка соединения с сервером');
     } finally {
       setBusyId(null);
     }
@@ -319,7 +327,7 @@ export function AdminPanelModal({
         error?: string;
       };
       if (!res.ok || !Array.isArray(data.products)) {
-        setErrorMessage(data.error || 'Не удалось добавить товар');
+        setErrorMessage(data.error || `Не удалось добавить товар (${res.status})`);
         return;
       }
       onProductsUpdated(data.products);
@@ -328,8 +336,8 @@ export function AdminPanelModal({
       setNewStock('');
       setNewRarities([]);
       setNewImageUrl(undefined);
-    } catch {
-      setErrorMessage('Ошибка соединения с сервером');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Ошибка соединения с сервером');
     } finally {
       setBusyId(null);
     }

@@ -23,12 +23,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   try {
     const result = await trackCartInterest(id, sessionId);
     if (!result) {
-      sendJson(res, 404, { error: 'Товар не найден' });
+      sendJson(res, 404, { error: `Товар с ID ${id} не найден в базе данных` });
       return;
     }
     sendJson(res, 200, { cartUserCount: result.cartUserCount });
   } catch (err) {
     console.error(err);
-    sendJson(res, 500, { error: 'Не удалось обновить счётчик' });
+    const message = err instanceof Error ? err.message : 'Не удалось обновить счётчик';
+    sendJson(res, 500, { error: message });
   }
 }

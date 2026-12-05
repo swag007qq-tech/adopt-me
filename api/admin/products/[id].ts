@@ -31,13 +31,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     try {
       const products = await deleteProduct(id);
       if (!products) {
-        sendJson(res, 404, { error: 'Товар не найден' });
+        sendJson(res, 404, { error: `Товар с ID ${id} не найден в таблице adopt_me_products` });
         return;
       }
       sendJson(res, 200, { products });
     } catch (err) {
       console.error(err);
-      sendJson(res, 500, { error: 'Не удалось удалить товар' });
+      const message = err instanceof Error ? err.message : 'Не удалось удалить товар';
+      sendJson(res, 500, { error: message });
     }
     return;
   }
@@ -52,12 +53,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   try {
     const result = await updateProduct(id, parsed);
     if (!result) {
-      sendJson(res, 404, { error: 'Товар не найден' });
+      sendJson(res, 404, { error: `Товар с ID ${id} не найден в таблице adopt_me_products` });
       return;
     }
     sendJson(res, 200, result);
   } catch (err) {
     console.error(err);
-    sendJson(res, 500, { error: 'Не удалось обновить товар' });
+    const message = err instanceof Error ? err.message : 'Не удалось обновить товар';
+    sendJson(res, 500, { error: message });
   }
 }
