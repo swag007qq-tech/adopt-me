@@ -4,8 +4,10 @@
  */
 
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { AdoptMeFloatingLogo } from './components/AdoptMeFloatingLogo';
 import type { CartEntry } from './components/CartModal';
 import { ActionButtons, AdminLoginButton, CategoryTabs, type MainTab } from './components/HeaderNav';
+import { IntroLogoSplash } from './components/IntroLogoSplash';
 import { PastelSkyBackground } from './components/PastelSkyBackground';
 import { ProductCard } from './components/ProductCard';
 import { SearchBar } from './components/SearchBar';
@@ -64,6 +66,7 @@ export default function App() {
   const [isAdminPanelOpen, setIsAdminPanelOpen] = useState(false);
   const [checkoutOrderItems, setCheckoutOrderItems] = useState<CartEntry[]>([]);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+  const [showIntroSplash, setShowIntroSplash] = useState(true);
 
   const visitorSessionRef = useRef<string>(
     typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
@@ -390,6 +393,8 @@ export default function App() {
     <div className="relative min-h-dvh w-full overflow-x-hidden flex flex-col">
       <PastelSkyBackground />
 
+      {showIntroSplash && <IntroLogoSplash onFinish={() => setShowIntroSplash(false)} />}
+
       <Suspense fallback={null}>
         {isCartNoticeOpen && (
           <CartNotificationModal
@@ -487,15 +492,10 @@ export default function App() {
             </div>
 
             <div className="w-full flex justify-center -mt-1 min-[390px]:-mt-2 sm:mt-0 lg:mt-2">
-              <img
-                src="/assets/adopt-me-emblem.webp"
-                alt="Adopt Me — единорог, черепаха и щенок на радуге"
-                width={435}
-                height={449}
-                fetchPriority="high"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="w-[220px] min-[390px]:w-[250px] sm:w-[295px] md:w-[325px] lg:w-full max-w-[385px] h-auto object-contain select-none pointer-events-none drop-shadow-[0_12px_24px_rgba(218,124,194,0.24)]"
+              <AdoptMeFloatingLogo
+                priority="high"
+                showGroundShadow={false}
+                imgClassName="w-[220px] min-[390px]:w-[250px] sm:w-[295px] md:w-[325px] lg:w-full max-w-[385px]"
               />
             </div>
           </section>
