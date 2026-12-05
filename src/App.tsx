@@ -107,7 +107,7 @@ export default function App() {
       });
   };
 
-  // Sync catalog from server API and subscribe to real-time WebSocket updates
+  // Sync catalog from server API and subscribe to real-time WebSocket updates (with polling fallback on serverless)
   useEffect(() => {
     void refreshProducts();
 
@@ -115,9 +115,12 @@ export default function App() {
     let socket: WebSocket | null = null;
     let reconnectTimer: number | null = null;
     let keepaliveTimer: number | null = null;
+    let pollTimer: number | null = null;
+    let wsOpenedOnce = false;
+    let wsFailures = 0;
     let backoffMs = 1000;
 
-    const clearTimers = () => {
+    const clearSocketTimers = () => {
       if (reconnectTimer !== null) {
         window.clearTimeout(reconnectTimer);
         reconnectTimer = null;
@@ -128,6 +131,22 @@ export default function App() {
       }
     };
 
+    const stopPolling = () => {
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    const startPolling = () => {
+      if (disposed || pollTimer !== null) return;
+      pollTimer = window.setInterval(() => {
+        if (document.visibilityState !== 'hidden') {
+          void refreshProducts();
+        }
+      }, 4000);
+    };
+
     const connectSocket = () => {
       if (disposed) return;
       const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -136,13 +155,17 @@ export default function App() {
       try {
         socket = new WebSocket(wsUrl);
       } catch {
+        startPolling();
         scheduleReconnect();
         return;
       }
 
       socket.onopen = () => {
+        wsOpenedOnce = true;
+        wsFailures = 0;
         backoffMs = 1000;
-        clearTimers();
+        clearSocketTimers();
+        stopPolling();
         keepaliveTimer = window.setInterval(() => {
           if (socket && socket.readyState === WebSocket.OPEN) {
             socket.send(JSON.stringify({ type: 'ping' }));
@@ -169,10 +192,14 @@ export default function App() {
       };
 
       socket.onclose = () => {
-        clearTimers();
+        clearSocketTimers();
         socket = null;
         if (!disposed) {
-          scheduleReconnect();
+          wsFailures += 1;
+          startPolling();
+          if (wsOpenedOnce || wsFailures < 2) {
+            scheduleReconnect();
+          }
         }
       };
     };
@@ -192,9 +219,9 @@ export default function App() {
       void refreshProducts();
       if (socket && socket.readyState === WebSocket.OPEN) {
         socket.send(JSON.stringify({ type: 'sync:request' }));
-      } else if (!socket) {
+      } else if (!socket && (wsOpenedOnce || wsFailures < 2)) {
         backoffMs = 1000;
-        clearTimers();
+        clearSocketTimers();
         connectSocket();
       }
     };
@@ -206,7 +233,8 @@ export default function App() {
 
     return () => {
       disposed = true;
-      clearTimers();
+      clearSocketTimers();
+      stopPolling();
       window.removeEventListener('focus', handleVisibilityOrFocus);
       window.removeEventListener('online', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
